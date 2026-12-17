@@ -416,6 +416,25 @@
   .pl-label, .target-label, .sky-name { transition: opacity .9s ease; }
   body.titles .pl-label, body.titles .target-label, body.titles .sky-name { opacity: 0; }
   body.titles .sky { filter: brightness(.4) saturate(.85); }
+
+  /* background music */
+  .bgm-btn {
+    position: fixed; right: 14px; bottom: 14px; z-index: 9;
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid rgba(247,178,201,.75);
+    background: rgba(255,255,255,.78); color: #d1568a;
+    font-size: 19px; line-height: 1; display: none;
+    align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(255,143,177,.28);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .bgm-btn.show { display: flex; }
+  body.night .bgm-btn { background: rgba(28,18,58,.62); color: #ffd6e7; border-color: rgba(255,214,231,.45); }
+  .bgm-btn.off::after {
+    content: ""; position: absolute; width: 24px; height: 2px; border-radius: 2px;
+    background: currentColor; transform: rotate(-45deg);
+  }
+  .music-credit { display: block; font-size: 9px; opacity: .55; letter-spacing: .3px; }
 </style>
 </head>
 <body>
@@ -424,6 +443,8 @@
   <div class="orb c"></div>
 
   <!-- password gate: birth date, day/month -->
+  <audio id="bgm" src="audio/when-we-love.mp3" loop preload="auto"></audio>
+  <button class="bgm-btn" id="bgmBtn" aria-label="music">&#9834;</button>
   <div class="gate" id="gate">
     <div class="gate-box" id="gateBox">
       <h2 class="gate-title">A private surprise</h2>
@@ -497,7 +518,7 @@
     </section>
   </main>
 
-  <footer class="credit">developed by An Alien</footer>
+  <footer class="credit">developed by An Alien<span class="music-credit">music: When We Love, DHDMusic (CC BY-NC 3.0)</span></footer>
 
 <script>
   const stanzas = [
@@ -580,6 +601,7 @@
     if (ok) {
       gate.classList.add("hide");
       envelope.classList.add("reveal");
+      startBgm();
     } else {
       gateError.textContent = "That's not the right date, try again";
       gateBox.classList.remove("shake");
@@ -720,6 +742,29 @@
     setTimeout(() => { document.body.classList.remove("titles"); }, titlesEnd + 3400);
     setTimeout(() => seq.remove(), titlesEnd + 5200);
   }
+
+  // background music: starts on the gate unlock, which is a real click
+  const bgm = document.getElementById("bgm");
+  const bgmBtn = document.getElementById("bgmBtn");
+  let bgmStarted = false;
+  function startBgm() {
+    if (bgmStarted) return;
+    bgmStarted = true;
+    bgm.volume = 0;
+    const p = bgm.play();
+    if (p && p.catch) p.catch(() => { bgmStarted = false; });
+    bgmBtn.classList.add("show");
+    let v = 0;
+    const ramp = setInterval(() => {
+      v = Math.min(0.75, v + 0.05);
+      bgm.volume = v;
+      if (v >= 0.75) clearInterval(ramp);
+    }, 120);
+  }
+  bgmBtn.addEventListener("click", () => {
+    if (bgm.paused) { bgm.play(); bgmBtn.classList.remove("off"); }
+    else { bgm.pause(); bgmBtn.classList.add("off"); }
+  });
 </script>
 </body>
 </html>
